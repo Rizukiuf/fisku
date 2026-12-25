@@ -65,7 +65,8 @@ export function ExpenseDonut() {
         <p className="self-start text-[13px] font-medium text-ink-muted mb-2">{t('expenseBreakdown')}</p>
 
         <div className="relative flex size-32 items-center justify-center">
-          <svg viewBox="0 0 100 100" className="size-full -rotate-90">
+          {/* Saat di-hover tepi luar cincin (R + 11) melewati viewBox; overflow-visible mencegah pemotongan. */}
+          <svg viewBox="0 0 100 100" className="size-full -rotate-90 overflow-visible">
             {sorted.map(([name, val], i) => {
               const percent = val / total
               const strokeDasharray = `${percent * C} ${C}`
