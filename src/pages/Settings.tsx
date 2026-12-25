@@ -337,7 +337,7 @@ function CategoryRow({ category }: { category: Category }) {
           onChange={(e) => setDraft(e.target.value)}
           onBlur={save}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') { e.preventDefault(); save() }
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); save() }
             if (e.key === 'Escape') setEditing(false)
           }}
           className="min-w-0 flex-1 rounded-input border border-line bg-canvas px-2 py-1 text-[13px] font-medium"

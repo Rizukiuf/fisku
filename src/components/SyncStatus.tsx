@@ -41,7 +41,7 @@ export function SyncStatus({ variant = 'pill' }: { variant?: 'pill' | 'inline' }
   if (variant === 'inline') {
     return (
       <div className={`flex items-center gap-1.5 text-[11px] font-medium ${tone}`} title={message(error ?? label)}>
-        <Icon size={12} strokeWidth={2} className={status === 'syncing' ? 'animate-spin' : ''} />
+        <Icon size={12} strokeWidth={2} className={status === 'syncing' ? 'animate-spin motion-reduce:animate-none' : ''} />
         <span>{label}</span>
       </div>
     )
@@ -52,7 +52,7 @@ export function SyncStatus({ variant = 'pill' }: { variant?: 'pill' | 'inline' }
       className={`fixed right-3 top-3 z-30 flex items-center gap-1.5 rounded-pill border border-line bg-surface/90 px-2.5 py-1 text-[11px] font-medium shadow-sm backdrop-blur ${tone} lg:hidden`}
       title={message(error ?? label)}
     >
-      <Icon size={12} strokeWidth={2} className={status === 'syncing' ? 'animate-spin' : ''} />
+      <Icon size={12} strokeWidth={2} className={status === 'syncing' ? 'animate-spin motion-reduce:animate-none' : ''} />
       <span>{label}</span>
     </div>
   )

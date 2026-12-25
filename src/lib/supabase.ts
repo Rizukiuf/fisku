@@ -1,4 +1,5 @@
-import { createClient, type Session as SupabaseSession, type SupabaseClient } from '@supabase/supabase-js'
+import { GoTrueClient, type Session as SupabaseSession } from '@supabase/auth-js'
+import { PostgrestClient } from '@supabase/postgrest-js'
 import { useSyncExternalStore } from 'react'
 import { getScope, getWorkspace, isDirty, isReady, lockWorkspace, switchWorkspace } from './store'
 import { setSyncStatus } from './syncStatus'
@@ -7,16 +8,26 @@ const url = import.meta.env.VITE_SUPABASE_URL?.trim()
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
 export const cloudConfigured = Boolean(url && key)
 export let configurationError: string | null = null
-async function cloudFetch(input: RequestInfo | URL, options?: RequestInit): Promise<Response> {
-  if (options?.signal) return fetch(input, options)
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 15000)
-  try { return await fetch(input, { ...options, signal: controller.signal }) }
-  finally { clearTimeout(timeout) }
+const cloudFetch = (input: RequestInfo | URL, options?: RequestInit): Promise<Response> =>
+  fetch(input, options?.signal ? options : { ...options, signal: AbortSignal.timeout(15000) })
+// Hanya Auth dan RPC (PostgREST) yang dipakai. Client modular menghindari bundel Realtime/Storage/Functions
+// dari paket lengkap. Storage key mengikuti konvensi SDK lengkap (`sb-<ref>-auth-token`) agar sesi yang ada tetap terbaca.
+export type CloudClient = { auth: GoTrueClient; rpc: PostgrestClient['rpc'] }
+function createCloudClient(baseUrl: string, apiKey: string): CloudClient {
+  const base = new URL(baseUrl)
+  const headers = { apikey: apiKey, Authorization: `Bearer ${apiKey}`, 'X-Client-Info': 'fisku' }
+  const auth = new GoTrueClient({
+    url: new URL('auth/v1', base).href, headers, fetch: cloudFetch,
+    storageKey: `sb-${base.hostname.split('.')[0]}-auth-token`,
+    persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit',
+  })
+  // Sinkronisasi menyematkan header Authorization pemilik sesi pada setiap RPC (lihat sync.ts).
+  const rest = new PostgrestClient(new URL('rest/v1', base).href, { headers, schema: 'public', fetch: cloudFetch })
+  return { auth, rpc: rest.rpc.bind(rest) }
 }
-export const supabase: SupabaseClient | null = (() => {
+export const supabase: CloudClient | null = (() => {
   if (!cloudConfigured) return null
-  try { return createClient(url!, key!, { global: { fetch: cloudFetch }, auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) }
+  try { return createCloudClient(url!, key!) }
   catch { configurationError = 'Konfigurasi Supabase tidak valid. Periksa URL dan public anon key.'; return null }
 })()
 export type Session = { userId: string; email: string | null } | null
@@ -77,7 +88,7 @@ export function initializeAuth(): Promise<void> {
   })()
   return initialized
 }
-function client(): SupabaseClient { if (!supabase) throw new Error(configurationError ?? 'Cloud tidak dikonfigurasi.'); return supabase }
+function client(): CloudClient { if (!supabase) throw new Error(configurationError ?? 'Cloud tidak dikonfigurasi.'); return supabase }
 const redirectUrl = (recovery = false) => `${window.location.origin}${window.location.pathname}${recovery ? '?auth=recovery' : '?auth=confirm'}`
 export async function signIn(email: string, password: string): Promise<void> {
   const { error } = await client().auth.signInWithPassword({ email: email.trim(), password })

@@ -21,7 +21,7 @@ export function BudgetProgress({ used, limit }: { used: number; limit: number })
           </p>
         </div>
         <div className="mt-3 h-2.5 w-full overflow-hidden rounded-pill bg-budget-soft">
-          <div className={`h-full rounded-pill ${fill} transition-[width] duration-500 ease-out`} style={{ width: `${pct}%` }} />
+          <div className={`h-full rounded-pill ${fill} transition-[width] duration-500 ease-out motion-reduce:transition-none`} style={{ width: `${pct}%` }} />
         </div>
         <p className={`mt-2 text-[12px] font-medium ${textTone}`}>
           {limit === 0 ? t('noBudget') : over ? `${formatIDR(used - limit, locale)} ${t('over')}` : `${formatIDR(limit - used, locale)} ${t('remaining')}`}

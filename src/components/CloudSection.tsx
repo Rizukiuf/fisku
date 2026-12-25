@@ -85,7 +85,7 @@ export function CloudSection() {
         </button>
       </div>
       <button onClick={sync} disabled={status === 'syncing'} className="inline-flex w-full items-center justify-center gap-2 rounded-button bg-accent py-2 text-[13px] font-semibold text-white disabled:opacity-60">
-        <RefreshCw size={14} className={status === 'syncing' ? 'animate-spin' : ''} />
+        <RefreshCw size={14} className={status === 'syncing' ? 'animate-spin motion-reduce:animate-none' : ''} />
         {status === 'syncing' ? t('syncing') : status === 'ok' ? t('syncSuccess') : t('syncNow')}
       </button>
       <button onClick={forceFullSync} disabled={status === 'syncing'} className="w-full rounded-button border border-line py-2 text-[12px] font-medium text-ink-muted hover:text-ink disabled:opacity-60">{t('forceSync')}</button>

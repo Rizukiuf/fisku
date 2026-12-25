@@ -1,6 +1,6 @@
 # Status tindak lanjut
 
-Diperiksa pada 17 November 2026. Kontrak berlaku ada di [IMPLEMENTATION.md](IMPLEMENTATION.md), hasil serta batas tes di [VALIDATION.md](VALIDATION.md), dan langkah deploy di [SUPABASE_SETUP.md](SUPABASE_SETUP.md#5-deploy-untuk-pengujian).
+Diperiksa pada 25 Desember 2026. Kontrak berlaku ada di [IMPLEMENTATION.md](IMPLEMENTATION.md), hasil serta batas tes di [VALIDATION.md](VALIDATION.md), dan langkah deploy di [SUPABASE_SETUP.md](SUPABASE_SETUP.md#5-deploy-untuk-pengujian).
 
 ## Kondisi aktif
 
@@ -10,15 +10,15 @@ Pengguna melaporkan koneksi/pendaftaran Supabase, migrasi 002, restart proyek, k
 
 Repository Git memakai branch `main` dengan commit awal persiapan 1.0.0. Pengguna sudah membuat repository remote, push dan deploy ke `https://fisku.pages.dev`, serta melaporkan login dan penggunaan aplikasi berhasil. Ini laporan pengguna, bukan penerimaan seluruh alur hosted. Kredensial, dependency, build dan artefak tes dikecualikan dari Git.
 
-Perbaikan input nominal dan sinkronisasi langkah tes browser digabung ke commit pertama atas permintaan pengguna. Commit pengganti belum di-push. Pemeriksaan GitHub pada commit lama gagal pada tes browser; hasil CI Linux untuk source perbaikan menunggu publikasi perubahan.
+Run GitHub Actions pada commit `6a8fca0` (sudah ada di remote) berstatus sukses. Commit berikutnya memuat peningkatan efisiensi dan keamanan: client Supabase modular (Auth + PostgREST, tanpa Realtime/Storage), halaman Anggaran/Pengaturan lazy, font Instrument Sans self-host, `public/_headers` (CSP dan header keamanan), ESLint, `noUnusedLocals/Parameters`, pembaruan dependensi minor, serta CI Node 24 dengan `npm audit`. Audit memakai plugin Modern Web Guidance (terpasang pada scope local, tidak ikut repository) menghasilkan perbaikan aksesibilitas modal/toast, `prefers-reduced-motion`, guard IME dan `AbortSignal.timeout`. Detailnya ada di IMPLEMENTATION; hasil uji lokal di VALIDATION. Perubahan ini belum diterapkan pada hosting.
 
 ## Langkah berikutnya
 
-1. Setelah pengguna mengizinkan push, publikasikan commit pengganti dengan pemeriksaan riwayat remote dan `--force-with-lease`, lalu verifikasi GitHub Actions serta build Cloudflare yang baru.
+1. Setelah pengguna mengizinkan push, push commit baru ke `main` (tanpa force), lalu verifikasi GitHub Actions dan build Cloudflare. Sesudah deploy, buka aplikasi dengan DevTools: pastikan tidak ada pelanggaran CSP di Console untuk login, sync, ekspor/impor, dan bahwa sesi login lama tetap terbaca. Bila custom domain Supabase dipakai, sesuaikan `connect-src` di `public/_headers`.
 2. Pastikan Site URL serta callback konfirmasi/pemulihan Supabase mengarah ke domain hosting. Storage localhost dan hosting terpisah; perpindahan guest tetap melalui ekspor/impor eksplisit.
 3. Jalankan penerimaan cloud pada URL hosting: auth/email/recovery, pemisahan owner, sync dua perangkat, konflik, offline/reconnect serta pemulihan cadangan. Catat hasil aktual di VALIDATION sebelum menyatakan siap pemakaian rutin.
 4. Untuk pembatalan frontend, gunakan commit/build sebelumnya dengan env yang sesuai. Jangan menghapus data, pending atau memundurkan revision cloud.
 
 ## Verifikasi
 
-Build, domain/penyimpanan/SQL sintetis dan suite browser diperiksa lokal; bukti final hanya dicatat di VALIDATION. Agent membaca log CI GitHub untuk diagnosis, tanpa mengubah layanan Supabase atau deployment. Pengujian lengkap layanan hosting serta CI remote untuk source perbaikan belum diverifikasi.
+Lint, build, domain/penyimpanan/SQL sintetis dan suite browser diperiksa lokal; bukti final hanya dicatat di VALIDATION. Agent membaca status CI GitHub tanpa mengubah layanan Supabase atau deployment. CSP belum diuji pada hosting nyata, dan pengujian lengkap layanan hosting belum diverifikasi.

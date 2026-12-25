@@ -5,6 +5,7 @@ import { handleAmountChange } from '../lib/amountInput'
 import { useT } from '../lib/i18n'
 import { perform } from '../lib/ui'
 import { EntityFormModal } from './EntityFormModal'
+import { useModalSurface } from '../lib/useModalSurface'
 
 export function TransactionForm({ open, onClose, editId }: { open: boolean; onClose: () => void; editId?: string | null }) {
   const s = useFinance()
@@ -12,6 +13,7 @@ export function TransactionForm({ open, onClose, editId }: { open: boolean; onCl
   const accounts = activeAccounts(s)
   const editing = editId ? s.transactions.find((tx) => tx.id === editId) : null
   const formId = useId()
+  const titleId = useId()
 
   const [type, setType] = useState<TxType>('expense')
   const [amount, setAmount] = useState('')
@@ -47,6 +49,7 @@ export function TransactionForm({ open, onClose, editId }: { open: boolean; onCl
     }
   }, [open, editId])
 
+  const modal = useModalSurface<HTMLFormElement>(open && !creator, onClose)
   if (!open) return null
 
   const cats = activeCategories(s).filter((c) => c.type === type)
@@ -90,10 +93,10 @@ export function TransactionForm({ open, onClose, editId }: { open: boolean; onCl
   return (
     <>
     {!creator && <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 pb-16 sm:pb-0 sm:items-center" onClick={onClose}>
-      <form onClick={(e) => e.stopPropagation()} onSubmit={submit}
+      <form ref={modal.ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={modal.onKeyDown} onClick={(e) => e.stopPropagation()} onSubmit={submit}
         className="w-full max-w-lg rounded-t-2xl border border-line bg-surface p-5 shadow-xl lg:rounded-card lg:shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-[16px] font-semibold text-ink">{editing ? t('editTransaction') : t('addTransaction')}</h2>
+          <h2 id={titleId} className="text-[16px] font-semibold text-ink">{editing ? t('editTransaction') : t('addTransaction')}</h2>
           <button type="button" onClick={onClose} className="text-[13px] font-medium text-ink-subtle hover:text-ink">{t('cancel')}</button>
         </div>
 

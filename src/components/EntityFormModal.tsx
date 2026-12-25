@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useId } from 'react'
 import { actions, useFinance } from '../lib/store'
 import { formatNumber, parseAmount } from '../lib/format'
 import { handleAmountChange } from '../lib/amountInput'
 import { useAccountTypeLabel, useT } from '../lib/i18n'
 import { toast, perform } from '../lib/ui'
 import type { AccountType, TxType, Account, Category } from '../lib/store'
+import { useModalSurface } from '../lib/useModalSurface'
 
 interface Props {
   open: boolean
@@ -51,6 +52,8 @@ export function EntityFormModal({ open, onClose, type, editId, initialCategoryTy
     }
   }, [open, editId, type, initialCategoryType])
 
+  const titleId = useId()
+  const modal = useModalSurface<HTMLFormElement>(open, onClose)
   if (!open) return null
 
   const submit = (e: React.FormEvent) => {
@@ -88,12 +91,18 @@ export function EntityFormModal({ open, onClose, type, editId, initialCategoryTy
       onClick={onClose}
     >
       <form
+        ref={modal.ref}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        onKeyDown={modal.onKeyDown}
         onClick={(e) => e.stopPropagation()}
         onSubmit={submit}
         className="w-full max-w-md rounded-t-2xl border border-line bg-surface p-5 shadow-xl sm:rounded-card"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-[16px] font-semibold text-ink">
+          <h2 id={titleId} className="text-[16px] font-semibold text-ink">
             {type === 'account'
               ? (editId ? t('editAccount') : t('addAccount'))
               : (editId ? t('renameCategory') : t('addCategory'))}

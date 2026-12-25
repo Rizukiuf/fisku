@@ -13,7 +13,9 @@ async function start(page: Page) {
   await expect.poll(() => page.evaluate(async () => (await import('/src/lib/syncStatus.ts')).getSyncStatus().status)).toBe('ok')
 }
 
-for (const mode of ['session', 'rpc-auth'] as const) {
+// Client modular menyematkan token pemilik sesi sendiri, sehingga RPC tidak lagi menunggu auth di dalam SDK.
+// Penantian getSession tetap dicakup oleh mode 'session'; mode 'rpc-auth' hanya relevan bagi SDK penuh.
+for (const mode of ['session'] as const) {
   test(`a stalled ${mode} wait stops spinning, rejects late continuation and can retry without clearing data`, async ({ page, context }) => {
     const cloud = await mockCloud(context); await start(page); await page.clock.install()
     const before = cloud.calls.length

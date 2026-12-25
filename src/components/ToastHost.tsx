@@ -6,10 +6,11 @@ export function ToastHost() {
   const { toasts } = useUI()
   const translate = useT(); const message = useMessage()
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[90] flex flex-col items-center gap-2 px-4 lg:bottom-6">
+    <div aria-live="polite" data-modal-exempt className="pointer-events-none fixed inset-x-0 bottom-24 z-[90] flex flex-col items-center gap-2 px-4 lg:bottom-6">
       {toasts.map((t) => (
         <div
           key={t.id}
+          role={t.tone === 'error' ? 'alert' : undefined}
           className={`pointer-events-auto flex max-w-sm items-center gap-3 rounded-button border px-3.5 py-2.5 text-[13px] font-medium shadow-lg backdrop-blur ${
             t.tone === 'error'
               ? 'border-negative/30 bg-surface text-negative'

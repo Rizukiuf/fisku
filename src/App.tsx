@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { Shell } from './components/Shell'
 import { Dashboard } from './pages/Dashboard'
 import { Transactions } from './pages/Transactions'
-import { Budgets } from './pages/Budgets'
-import { Settings } from './pages/Settings'
 import { TransactionForm } from './components/TransactionForm'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { ToastHost } from './components/ToastHost'
@@ -19,6 +17,10 @@ function getPageFromHash(): Page {
   if (['transactions', 'budgets', 'settings'].includes(hash)) return hash as Page
   return 'dashboard'
 }
+
+// Halaman sekunder dimuat saat dibuka; Dasbor dan Transaksi tetap di bundel awal.
+const Budgets = lazy(() => import('./pages/Budgets').then(m => ({ default: m.Budgets })))
+const Settings = lazy(() => import('./pages/Settings').then(m => ({ default: m.Settings })))
 
 export default function App() {
   const s = useFinance()
@@ -60,6 +62,7 @@ export default function App() {
       const root = document.documentElement
       root.classList.remove('light', 'dark')
       root.classList.add(resolved)
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'dark' ? '#0F1115' : '#F7F8FA')
     }
     apply()
     if (s.settings.theme !== 'system') return
@@ -74,9 +77,19 @@ export default function App() {
   const openEdit = (id: string) => { setEditId(id); setFormOpen(true) }
   useEffect(() => {
     if (!reviewCloud || page !== 'settings') return
-    const section = document.getElementById('cloud-sync-section')
-    section?.focus({ preventScroll: true }); section?.scrollIntoView({ block: 'start' })
-    setReviewCloud(false)
+    // Settings dimuat lazy: tunggu bagian cloud muncul (maksimal sekitar dua detik) sebelum memfokuskannya.
+    let frame = 0
+    let attempts = 0
+    const focusSection = () => {
+      const section = document.getElementById('cloud-sync-section')
+      if (section) {
+        section.focus({ preventScroll: true }); section.scrollIntoView({ block: 'start' })
+        setReviewCloud(false)
+      } else if (++attempts < 120) frame = requestAnimationFrame(focusSection)
+      else setReviewCloud(false)
+    }
+    focusSection()
+    return () => cancelAnimationFrame(frame)
   }, [reviewCloud, page])
 
   return (
@@ -85,8 +98,10 @@ export default function App() {
         <WorkspaceNotice onReviewSync={() => { setPage('settings'); setReviewCloud(true) }} />
         {page === 'dashboard' && <Dashboard onAdd={openAdd} onEdit={openEdit} />}
         {page === 'transactions' && <Transactions onAdd={openAdd} onEdit={openEdit} />}
-        {page === 'budgets' && <Budgets />}
-        {page === 'settings' && <Settings />}
+        <Suspense fallback={null}>
+          {page === 'budgets' && <Budgets />}
+          {page === 'settings' && <Settings />}
+        </Suspense>
       </Shell>
       <TransactionForm open={formOpen} onClose={() => setFormOpen(false)} editId={editId} />
       <ConfirmDialog />

@@ -97,9 +97,9 @@ Source lokal dapat diterapkan sebagai deployment pengujian/beta sesudah pemeriks
 
 1. Pastikan perubahan sudah disimpan dalam Git dan pemeriksaan di VALIDATION lulus. Simpan ekspor/selesaikan sync sebelum berpindah origin. Tentukan hosting statis dan URL HTTPS tetap; publikasi belum dilakukan oleh agent.
 2. Untuk deploy melalui Git, buat repository remote milik Anda, hubungkan remote itu, lalu push branch `main`. Git lokal tidak otomatis membuat repository GitHub atau mempublikasikan kode. Pilih visibilitas repository dengan sengaja.
-3. Impor repository pada hosting. Gunakan root proyek, Node 26 (atau versi yang didukung `package.json`), instalasi `npm ci`, build `npm run build`, dan direktori hasil `dist`. Aplikasi memakai router hash; navigasi aplikasi berada setelah `#`.
+3. Impor repository pada hosting. Gunakan root proyek, Node 24 LTS (atau versi yang didukung `package.json`), instalasi `npm ci`, build `npm run build`, dan direktori hasil `dist`. Aplikasi memakai router hash; navigasi aplikasi berada setelah `#`.
 4. Isi `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` dan, bila diperlukan, `VITE_CONTACT_EMAIL` pada pengaturan environment build hosting. Gunakan nilai proyek yang sudah disiapkan, bukan placeholder. Jangan mengunggah `.env` atau memakai service-role/secret key. Jalankan build/deploy ulang setiap kali env berubah.
-5. Tetapkan domain HTTPS final. Di Supabase Auth, atur Site URL ke origin tersebut dan izinkan callback `https://DOMAIN/?auth=confirm` serta `https://DOMAIN/?auth=recovery`, dengan path aktual bila aplikasi tidak berada di root. Pertahankan localhost hanya selama masih digunakan untuk pengembangan.
+5. Tetapkan domain HTTPS final. Di Supabase Auth, atur Site URL ke origin tersebut dan izinkan callback `https://DOMAIN/?auth=confirm` serta `https://DOMAIN/?auth=recovery`, dengan path aktual bila aplikasi tidak berada di root. Pertahankan localhost hanya selama masih digunakan untuk pengembangan. Cloudflare Pages membaca `public/_headers` (CSP dan header keamanan); bila memakai custom domain Supabase, sesuaikan `connect-src` di berkas itu sebelum deploy.
 6. Buka hasil deploy dan muat ulang halaman Pengaturan/Transaksi. Uji daftar-konfirmasi-login, email pemulihan/password baru, dua akun yang terpisah dan sync dua browser dengan data sintetis. Lanjutkan checklist cloud di VALIDATION, termasuk konflik, offline/reconnect dan pemulihan cadangan.
 7. Verifikasi data sudah masuk dengan benar sebelum pemakaian rutin. Simpan versi source/commit dan URL yang diuji. Jika frontend gagal, deploy ulang commit/build sebelumnya pada env yang sama; jangan memundurkan revision database atau menghapus storage untuk membatalkan frontend.
 
@@ -117,7 +117,7 @@ Fisku hanya memerlukan hosting aset statis; Supabase tetap menangani auth/databa
    ```
 
 2. Ikuti [Git integration Pages](https://developers.cloudflare.com/pages/get-started/git-integration/), pilih repository tersebut dan production branch `main`. Gunakan produk **Pages** untuk jalur ini; tidak diperlukan kode Workers/Functions.
-3. Root adalah root repository, build command `npm run build`, output `dist`. Tetapkan `NODE_VERSION` ke versi yang didukung package.json, misalnya `26`, dan masukkan env public yang dijelaskan di atas ke environment build Production. Preview memakai konfigurasi terpisah bila diaktifkan.
+3. Root adalah root repository, build command `npm run build`, output `dist`. Tetapkan `NODE_VERSION` ke versi yang didukung package.json, misalnya `24`, dan masukkan env public yang dijelaskan di atas ke environment build Production. Preview memakai konfigurasi terpisah bila diaktifkan.
 4. Deploy, lalu gunakan alamat `PROJECT.pages.dev` yang diberikan sebagai origin awal. Custom domain tidak diperlukan untuk pengujian awal. Sesuaikan Site URL dan callback Supabase dengan origin yang benar-benar dipakai, lalu jalankan pemeriksaan penerimaan.
 5. Push berikutnya ke `main` akan memicu build/deploy melalui integrasi Git. Sebelum push, periksa perubahan dan jalankan verifikasi relevan; remote dan deployment tidak dilakukan otomatis oleh agent.
 

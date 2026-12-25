@@ -5,6 +5,10 @@ import { StartupPanel } from './components/StartupPanel'
 import { initializeFinance, getScope, isReady, useFinance } from './lib/store'
 import { initializeAuth, useAuth } from './lib/supabase'
 import { toast } from './lib/ui'
+import '@fontsource/instrument-sans/latin-400.css'
+import '@fontsource/instrument-sans/latin-500.css'
+import '@fontsource/instrument-sans/latin-600.css'
+import '@fontsource/instrument-sans/latin-700.css'
 import './index.css'
 
 function ensureDashboardBase() {

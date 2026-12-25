@@ -8,6 +8,7 @@ Dari root proyek, gunakan Node sesuai `package.json` dan dependency dari lockfil
 
 ```powershell
 npm.cmd ci
+npm.cmd run lint
 npm.cmd run build
 npm.cmd test
 npm.cmd run test:e2e
@@ -15,7 +16,7 @@ npm.cmd run test:e2e
 
 Pada terminal lain, `npm` dapat menggantikan `npm.cmd`. Playwright lokal memakai Chrome; CI memakai Chromium setelah `npx playwright install --with-deps chromium`. Konfigurasi menjalankan dev server pada port 5175/5176 untuk cloud tiruan dan tanpa cloud. Tes memakai fixture sintetis, bukan proyek/data pengguna nyata.
 
-Workflow [check.yml](../.github/workflows/check.yml) tersedia. Keberadaan workflow bukan bukti eksekusi GitHub berhasil. Tes harus menunggu dialog penyiapan hilang atau data template aktif tampil sebelum mengisi form, membaca state atau menyuntikkan kegagalan write. Sebelum reload setelah pergantian bahasa, tunggu bahasa baru tampil sebagai bukti commit. Klik selesai bukan bukti operasi async selesai; jangan menggantinya dengan jeda waktu tetap. Jangan mengubah source atau dokumentasi selama suite browser berjalan karena Vite dapat memuat ulang halaman.
+Workflow [check.yml](../.github/workflows/check.yml) menjalankan audit dependensi (high), lint, build, Vitest dan Playwright pada Node 24. Run GitHub pada commit `6a8fca0` berstatus sukses (dibaca lewat `gh`); run untuk perubahan sesudahnya belum ada. Pada satu sesi, `npm test` sempat gagal di seluruh file dengan "Vitest failed to find the runner" (sekali bersamaan dengan perintah npm lain, sekali setelah suite Playwright); penyebabnya tidak ditemukan dan tidak muncul pada source yang sama saat dijalankan ulang, termasuk setelah cache Vite dihapus. Bila terulang, jalankan ulang sebelum menyimpulkan ada regresi. Jika Playwright dijalankan pada satu file tepat setelah `node_modules/.vite` dihapus, beberapa tes bisa gagal pada pemanasan cache dev server; jalankan ulang atau gunakan suite penuh seperti CI. Tes harus menunggu dialog penyiapan hilang atau data template aktif tampil sebelum mengisi form, membaca state atau menyuntikkan kegagalan write. Sebelum reload setelah pergantian bahasa, tunggu bahasa baru tampil sebagai bukti commit. Klik selesai bukan bukti operasi async selesai; jangan menggantinya dengan jeda waktu tetap. Jangan mengubah source atau dokumentasi selama suite browser berjalan karena Vite dapat memuat ulang halaman.
 
 ## Bukti source aplikasi
 
@@ -25,9 +26,11 @@ Pemeriksaan mencakup source versi `1.0.0` dan Reset yang berada di Alat lanjutan
 
 | Pemeriksaan | Hasil | Lingkungan |
 | --- | --- | --- |
-| TypeScript/Vite build | Exit 0 | Lokal; peringatan bundle >500 kB masih ada |
+| ESLint (`npm run lint`) | Exit 0; 0 error, 5 warning `exhaustive-deps` yang disengaja (batas `--max-warnings=5`) | Lokal |
+| TypeScript/Vite build | Exit 0; chunk awal 173 kB, vendor React 223 kB dan Supabase 125 kB, tanpa peringatan >500 kB | Lokal |
+| `npm audit` | 0 kerentanan | Lokal |
 | Vitest | 232 tes, 15 file lulus | Domain, fake-indexeddb, mesin sync dan PostgreSQL embedded PGlite |
-| Playwright | 106 tes, 15 file lulus sebagai satu suite | Chromium headless mode CI di Windows lokal; auth/RPC tiruan |
+| Playwright | 108 tes, 16 file lulus sebagai satu suite (105 tes sebelum `accessibility.spec.ts`, juga lulus dari cache Vite dingin) | Chrome lokal di Windows; auth/RPC tiruan |
 
 Build dan kedua suite lulus pada source yang sama, mencakup auth, impor tamu, banner, deadline, jeda retry otomatis setelah timeout, indikator tahap/detik, perbandingan konflik terkini, ekspor bertanggal lokal, bahasa Indonesia/Inggris dan pemulihan massal. Perbaikan konflik revisi meliputi RPC `PT409`, kompatibilitas client legacy `40001`, dan migrasi fungsi pada fixture yang sudah berisi data. Review statis terpisah tidak menyisakan temuan kritis/penting; regresi mencakup konflik tambahan setelah ID lama disimpan serta child terdampak fallback dataset lengkap. Audit teks tidak menyisakan teks JSX/label aksesibilitas milik aplikasi yang di-hardcode di luar katalog/nama merek; key ID/EN berpasangan dan pesan validasi statis tercakup. Tes resolusi konflik menunggu push/pengakuan cloud selesai; hilangnya banner saja bukan bukti upload sudah selesai. Origin pengguna adalah localhost port 5173; muat ulang seluruh tab saat menerapkan client baru. Setelah perubahan perilaku, jalankan pemeriksaan relevan dan ganti status tabel hanya berdasarkan hasil aktual; jangan mengakumulasi riwayat run.
 
@@ -51,9 +54,10 @@ Build dan kedua suite lulus pada source yang sama, mencakup auth, impor tamu, ba
 | Browser impor | `e2e/import-recovery.spec.ts`, `import-merge.spec.ts` | Merge/Replace, saldo/anggaran, transaksi mirip/konflik, purge, stale dua tab, quota, guest, batal dan pagination 51 transaksi |
 | Browser auth/tamu | `e2e/auth-forms.spec.ts`, `guest-import.spec.ts` | Signup baru/tersamar kembali login, pesan bersyarat, validasi aplikasi, recovery, password login lama, guest khusus Merge, transaksi/budget tetap, tombol selesai/reload/sumber lintas tab |
 | Browser pemberitahuan | `e2e/workspace-notices.spec.ts`, konflik dua konteks pada `app.spec.ts` | Banner lintas halaman/mobile, review/cancel/import, Nanti tanpa write/receipt, sumber berubah, owner, prioritas konflik dan fokus, pilihan lokal/cloud, retry termasuk edit setelah error, offline/reconnect serta pending tanpa modal/banner |
-| Browser lifecycle sync | `e2e/sync-lifecycle.spec.ts` | Delapan kasus: sesi SDK dan autentikasi di dalam RPC ditahan; tahap/detik tampil, deadline keluar dari spinner, hasil terlambat diabaikan dan retry mempertahankan data. Refresh sesi owner sama mempertahankan status syncing/error. Jeda timeout bertahan melewati dua menit, fokus, reconnect dan edit; retry manual berhasil dan pergantian owner tidak mewarisi jeda. HTTP 409/`PT409` melewati SDK asli, memaksa fresh read dan menghasilkan merge independen atau konflik isi; dua menit berikutnya tidak mengulang push yang ditolak. |
+| Browser lifecycle sync | `e2e/sync-lifecycle.spec.ts` | Tujuh kasus: penantian `getSession` ditahan (RPC tidak lagi menunggu auth karena token dipin); tahap/detik tampil, deadline keluar dari spinner, hasil terlambat diabaikan dan retry mempertahankan data. Refresh sesi owner sama mempertahankan status syncing/error. Jeda timeout bertahan melewati dua menit, fokus, reconnect dan edit; retry manual berhasil dan pergantian owner tidak mewarisi jeda. HTTP 409/`PT409` melewati SDK asli, memaksa fresh read dan menghasilkan merge independen atau konflik isi; dua menit berikutnya tidak mengulang push yang ditolak. |
 | Browser rincian konflik | `e2e/conflict-details.spec.ts`, `workspace-notices.spec.ts` | Nilai lokal/cloud, pilihan yang tetap selesai, transaksi/anggaran, tanggal/nominal/referensi/catatan sebagai teks aman, mobile dan ID/EN, relasi, purge, detail ID tertutup, pagination, penolakan konfirmasi setelah nilai berubah, penambahan konflik baru serta child yang akan terdampak fallback dataset |
 | Browser ekspor | `e2e/export.spec.ts` | Nama Fisku bertanggal lokal di Jakarta/Los Angeles saat hari berbeda dari UTC; isi JSON dan timestamp UTC saat ekspor tetap utuh; tanggal default transaksi selaras |
+| Browser aksesibilitas | `e2e/accessibility.spec.ts` | Dialog konfirmasi modal native (nama, fokus awal Batal, Escape membatalkan tanpa mengubah data, fokus kembali ke pemicu); form transaksi berlabel dengan konten luar inert, Escape dan fokus kembali; wilayah toast `aria-live` tidak inert |
 | Browser bahasa | `e2e/i18n.spec.ts` | Seluruh status/tahap sync, bulan grafik dan label aksesibilitas, pesan validasi/impor, toast setelah ganti bahasa, reload/navigasi, data keuangan tetap, serta pemulihan startup saat preferensi belum bisa dibaca |
 | Browser Pulihkan semua | `e2e/restore-all.spec.ts` | Pemulihan seluruh graph/reload, pemulihan sebagian karena nama/parent atau limit nol, laporan English/Indonesia, cancel, konfirmasi data usang dan kegagalan commit tanpa perubahan data/cadangan |
 
@@ -104,7 +108,7 @@ Agent belum menjalankan tes terhadap hosted Supabase/pengiriman email nyata; lap
 
 Lokalisasi mencakup teks milik aplikasi dan pesan eksternal yang dikenali; diagnostik provider/browser baru yang tidak dikenali tetap memakai teks aslinya. Nama akun/kategori dan catatan adalah data pengguna, bukan label yang diterjemahkan. Audit source memeriksa teks JSX/aksesibilitas, katalog serta pesan validasi statis; perubahan teks baru perlu mengikuti pola yang sama.
 
-Log [CI commit awal](https://github.com/Rizukiuf/fisku/actions/runs/43950754931/job/133592272316) menunjukkan build dan tes unit lulus, tetapi 16 tes browser gagal. Diagnosis dan reproduksi lokal mengonfirmasi langkah tes yang mendahului commit penyiapan/template/preferensi serta bug pemulihan kursor tertunda. Tes regresi seleksi nominal dibuktikan gagal sebelum handler diperbaiki. Seluruh 17 skenario terkait (16 kasus CI dan regresi baru) lulus dalam tiga pengulangan per skenario pada Chromium mode CI lokal. Hasil ini belum membuktikan runner Linux GitHub lulus; commit pengganti yang memuat perbaikan belum dipublikasikan ke remote.
+CI commit awal gagal pada 16 tes browser karena langkah tes yang mendahului commit penyiapan dan bug pemulihan kursor tertunda; keduanya telah diperbaiki dan run GitHub pada `6a8fca0` sukses. Perubahan sesudahnya (client Supabase modular, lazy-load, CSP, lint) hanya terbukti secara lokal sampai di-push dan run barunya dibaca.
 
 Jika fitur, ukuran dataset atau platform sasaran berubah, tambahkan tes berdasarkan risiko tersebut. Untuk perubahan schema terpakai, uji pada salinan/fixture dan siapkan pemulihan sebagaimana panduan Supabase.
 

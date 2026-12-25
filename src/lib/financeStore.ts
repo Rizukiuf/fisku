@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { canonicalTransaction, emptyState, dataOf, decodeState, entityKeys, now, requireValue, uid, type Account, type Budget, type Category, type EntityKey, type State, type Syncable, type Transaction } from './model'
+import { canonicalTransaction, emptyState, dataOf, decodeState, now, requireValue, uid, type Account, type Budget, type Category, type EntityKey, type State, type Syncable, type Transaction } from './model'
 import { readWorkspace, updateWorkspace, type Workspace } from './repository'
 import { same } from './reconcile'
 import { clearUI } from './ui'

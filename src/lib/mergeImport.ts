@@ -35,9 +35,9 @@ export function buildMergePlan(workspace: Workspace, imported: State, choices: M
       const named = active.filter(compatible)
       const deleted = removed.has(source.id) || Boolean(all.get(source.id)?.deletedAt)
       const nameCollision = kind === 'accounts' && active.some(row => normalized(row.name) === normalized(source.name) && row.type !== source.type)
-      let reason: EntityMapping['reason'] = deleted && !prior ? 'deleted' : exact && !compatible(exact) && !prior || nameCollision ? 'identity' : named.length > 1 ? 'ambiguous' : null
+      const reason: EntityMapping['reason'] = deleted && !prior ? 'deleted' : exact && !compatible(exact) && !prior || nameCollision ? 'identity' : named.length > 1 ? 'ambiguous' : null
       const suggested = prior?.id ?? (exact && compatible(exact) ? exact.id : named.length === 1 ? named[0].id : 'new')
-      let selected = choices.entities?.[key] ?? (reason && !(reason === 'deleted' && choices.recoverDeleted) ? '' : suggested)
+      const selected = choices.entities?.[key] ?? (reason && !(reason === 'deleted' && choices.recoverDeleted) ? '' : suggested)
       const row: EntityMapping = { key, kind, source, selected, name: choices.names?.[key] ?? source.name, required: !selected, reason }
       mappings.push(row)
       if (!selected) { targets[kind][source.id] = undefined; continue }

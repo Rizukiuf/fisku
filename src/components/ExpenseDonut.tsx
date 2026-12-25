@@ -84,7 +84,7 @@ export function ExpenseDonut() {
                   strokeWidth={isHovered ? "22" : "18"}
                   strokeDasharray={strokeDasharray}
                   strokeDashoffset={strokeDashoffset}
-                  className={`transition-all duration-300 ease-out cursor-pointer ${isAnyHovered && !isHovered ? 'opacity-30' : 'opacity-100'}`}
+                  className={`transition-all duration-300 ease-out motion-reduce:transition-none cursor-pointer ${isAnyHovered && !isHovered ? 'opacity-30' : 'opacity-100'}`}
                   style={{ pointerEvents: 'stroke' }}
                   onMouseEnter={() => setHoverIndex(i)}
                   onMouseLeave={() => setHoverIndex(null)}

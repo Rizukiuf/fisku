@@ -40,7 +40,7 @@ export function Budgets() {
           </p>
         </div>
         <div className="mt-3 h-2.5 overflow-hidden rounded-pill bg-budget-soft">
-          <div className="h-full rounded-pill bg-budget transition-[width] duration-500" style={{ width: `${pct}%` }} />
+          <div className="h-full rounded-pill bg-budget transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
         </div>
       </div>
 
@@ -113,7 +113,7 @@ function BudgetRow({ categoryId, name, limit, spent }: { categoryId: string; nam
               value={draft}
               onChange={(e) => handleAmountChange(e, draft, setDraft)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') { e.preventDefault(); save() }
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); save() }
                 if (e.key === 'Escape') setEditing(false)
               }}
               placeholder="0"

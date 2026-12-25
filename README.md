@@ -30,6 +30,7 @@ Perintah dijalankan dari root proyek. Di terminal selain PowerShell, `npm` dapat
 ## Build dan pengujian
 
 ```powershell
+npm.cmd run lint
 npm.cmd run build
 npm.cmd test
 npm.cmd run test:e2e
